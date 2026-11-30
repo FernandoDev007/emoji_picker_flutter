@@ -31,7 +31,7 @@ val builtInKotlinDisabled = findProperty("android.builtInKotlin")?.toString() ==
 val appliesLegacyKotlin = agpMajorVersion < 9 || builtInKotlinDisabled
 
 if (appliesLegacyKotlin) {
-    apply(plugin = "kotlin-android")
+    pluginManager.apply("kotlin-android")
 }
 
 extensions.configure<com.android.build.api.dsl.LibraryExtension> {
