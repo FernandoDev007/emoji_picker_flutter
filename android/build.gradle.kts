@@ -27,11 +27,18 @@ apply(plugin = "com.android.library")
 // explicitly disable built-in Kotlin, still need the Kotlin Gradle plugin.
 val agpMajorVersion =
     com.android.Version.ANDROID_GRADLE_PLUGIN_VERSION.substringBefore('.').toInt()
-val builtInKotlinDisabled = findProperty("android.builtInKotlin")?.toString() == "false"
+// providers.gradleProperty, not findProperty: AGP publishes an extra property with
+// the same name whose default is true, which hides gradle.properties.
+val builtInKotlinDisabled = providers.gradleProperty("android.builtInKotlin")
+    .orNull
+    ?.toBoolean() == false
 val appliesLegacyKotlin = agpMajorVersion < 9 || builtInKotlinDisabled
 
 if (appliesLegacyKotlin) {
-    pluginManager.apply("kotlin-android")
+    // apply(plugin = ...), not a plugins {} id(): Flutter's Kotlin DSL scan only
+    // flags id("kotlin-android") inside plugins {}. pluginManager.apply does not
+    // register KGP from this buildscript classpath, so the plugin class is missing.
+    apply(plugin = "kotlin-android")
 }
 
 extensions.configure<com.android.build.api.dsl.LibraryExtension> {
